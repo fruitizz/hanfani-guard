@@ -1,5 +1,12 @@
 # Hanfani Guard
 
+[![build status][build-src]][build-href]
+[![npm version][npm-version-src]][npm-version-href]
+[![npm downloads][npm-downloads-src]][npm-downloads-href]
+[![size][size-src]][size-href]
+[![JSDocs][jsdocs-src]][jsdocs-href]
+[![License][license-src]][license-href]
+
 > A deterministic AI governance layer for your Git workflow.
 
 **Hanfani Guard** is an open-source CLI that enforces your coding, Git, and
@@ -242,3 +249,19 @@ and [CHANGELOG.md](./CHANGELOG.md) for release history.
 ## License
 
 [MIT](./LICENSE) License © [Fruitizz](https://github.com/fruitizz)
+
+<!-- Badges -->
+
+[build-src]: https://img.shields.io/github/actions/workflow/status/fruitizz/hanfani-guard/ci.yml?branch=main&style=flat&colorA=080f12&colorB=1fa669&label=build
+[build-href]: https://github.com/fruitizz/hanfani-guard/actions/workflows/ci.yml
+[npm-version-src]: https://img.shields.io/npm/v/@hanfani/guard?style=flat&colorA=080f12&colorB=1fa669
+[npm-version-href]: https://npmjs.com/package/@hanfani/guard
+[npm-downloads-src]: https://img.shields.io/npm/dm/@hanfani/guard?style=flat&colorA=080f12&colorB=1fa669
+[npm-downloads-href]: https://npmjs.com/package/@hanfani/guard
+[size-src]: https://img.shields.io/npm/unpacked-size/@hanfani/guard?style=flat&colorA=080f12&colorB=1fa669&label=size
+[size-href]: https://www.npmjs.com/package/@hanfani/guard
+[license-src]: https://img.shields.io/github/license/fruitizz/hanfani-guard.svg?style=flat&colorA=080f12&colorB=1fa669
+[license-href]: https://github.com/fruitizz/hanfani-guard/blob/main/LICENSE
+[jsdocs-src]: https://img.shields.io/badge/jsdocs-reference-080f12?style=flat&colorA=080f12&colorB=1fa669
+[jsdocs-href]: https://www.jsdocs.io/package/@hanfani/guard
+
