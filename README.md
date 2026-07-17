@@ -210,8 +210,6 @@ Bypass in an emergency with `git commit --no-verify` (not recommended).
 
 ---
 
-## v0.2.0 Enhancements
-
 ### 1. Expanded Secret Scanning
 
 The `security/secrets` policy now detects **35+ provider-specific patterns**:
@@ -272,32 +270,6 @@ $ hanfani check
     → Parse error: ':' expected. (src/api.ts:15)
       hint: The file does not parse. Fix the syntax before committing.
 ```
-
-### 4. Automatic Semantic Versioning
-
-Use `npm run version:bump` to automatically increment your version based on
-conventional commits since the last tag:
-
-```bash
-# Commits since v0.1.0:
-# - feat(auth): add OAuth
-# - fix(api): handle timeout
-# - test: add coverage
-
-$ npm run version:bump
-📌 Bumping version: 0.1.0 → 0.2.0 (minor)
-✓ Updated package.json and src/version.ts
-✓ Commit this as: git commit -m "chore: bump version to 0.2.0"
-
-$ git tag v0.2.0
-$ npm publish
-```
-
-Parsing rules:
-
-- `feat:` → minor version bump
-- `fix:` → patch version bump
-- `BREAKING CHANGE:` → major version bump
 
 ---
 
