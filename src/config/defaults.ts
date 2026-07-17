@@ -40,6 +40,8 @@ export default defineConfig({
   code: {
     todos: "warn",
     debugStatements: "error",
+    duplication: "warn",
+    syntax: "error",
   },
 
   security: {
