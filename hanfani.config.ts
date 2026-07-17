@@ -23,6 +23,7 @@ export default defineConfig({
     "pnpm-lock.yaml",
     "yarn.lock",
     "src/policies/code.ts",
+    "src/policies/security.ts",
     "test/",
   ],
 
@@ -48,6 +49,8 @@ export default defineConfig({
   code: {
     todos: "warn",
     debugStatements: "error",
+    duplication: "warn",
+    syntax: "error",
   },
 
   security: {
