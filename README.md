@@ -55,7 +55,7 @@ npm install -g @hanfani/guard
 hanfani init
 ```
 
-Requires Node.js >= 18.
+Requires Node.js >= 20.
 
 ---
 
@@ -225,7 +225,7 @@ The `security/secrets` policy now detects **35+ provider-specific patterns**:
 Example:
 
 ```ts
-const apiKey = "gT7xQ2vLpZ9kW4mB8nR1cE6sD3aF5hJ0"; // ← Flagged as high-entropy secret
+const apiKey = "gT7xQ2vLpZ9kW4mB8nR1cE6sD3aF5hJ0"; // hanfani-allow — example: flagged as high-entropy secret
 const token = process.env.API_KEY; // ← Allowed (env reference)
 ```
 

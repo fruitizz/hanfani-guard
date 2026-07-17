@@ -6,7 +6,7 @@ predictable, local-first, and AI-agnostic.
 
 ## Getting started
 
-Requirements: Node.js >= 18 and npm.
+Requirements: Node.js >= 20 and npm.
 
 ```bash
 git clone https://github.com/fruitizz/hanfani-guard.git
