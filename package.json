@@ -1,6 +1,6 @@
 {
   "name": "@hanfani/guard",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Deterministic AI governance CLI that enforces your coding, Git, and project policies automatically — so you stop repeating the same instructions to every AI coding assistant.",
   "keywords": [
     "governance",
