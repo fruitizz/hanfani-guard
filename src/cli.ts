@@ -8,9 +8,9 @@ import { runDoctor } from "./commands/doctor.js";
 import { runHook } from "./commands/hook.js";
 import { runUninstall } from "./commands/uninstall.js";
 import { builtinPolicies } from "./policies/index.js";
+import { banner } from "./utils/banner.js";
 import { log, pc } from "./utils/logger.js";
-
-const VERSION = "0.1.0";
+import { VERSION } from "./version.js";
 
 function exit(code: number | Promise<number>): void {
   Promise.resolve(code).then(
@@ -128,6 +128,13 @@ program
   .action(function (this: Command, name: string, args: string[]) {
     exit(runHook({ cwd: cwdOf(this), hook: name, args: args ?? [] }));
   });
+
+// Show the banner + help when invoked with no command.
+if (process.argv.length <= 2) {
+  banner(VERSION);
+  program.outputHelp();
+  process.exit(0);
+}
 
 program.parseAsync(process.argv).catch((err) => {
   log.error((err as Error).message);
