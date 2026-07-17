@@ -133,10 +133,14 @@ export default defineConfig({
   code: {
     todos: "warn",            // "off" | "warn" | "error"
     debugStatements: "error", // console.log, debugger, print(), …
+    duplication: "warn",      // copy-pasted blocks; "off" | "warn" | "error"
+    duplicationMinLines: 6,   // minimum significant lines per duplicated block
+    syntax: "error",          // unparseable JS/TS/JSX; "off" | "warn" | "error"
   },
 
   security: {
-    secrets: "error", // scan changed files for hardcoded secrets
+    secrets: "error", // scan changed files for hardcoded credentials
+    patterns: [],     // custom regex patterns for secrets
   },
 
   regression: {
@@ -183,8 +187,10 @@ console.log("intentional"); // hanfani-allow
 | `commits/no-co-authors`  | commit-msg                       | Blocks `Co-authored-by:` and AI signatures.        |
 | `code/todos`             | pre-commit, check, review        | TODO / FIXME / XXX / HACK / BUG markers.           |
 | `code/debug-statements`  | pre-commit, check, review        | Leftover debug statements (multi-language).        |
+| `code/duplication`       | pre-commit, check, review        | Copy-pasted code blocks within/across files.       |
+| `code/syntax`            | pre-commit, check, review, push  | Unparseable JS/TS/JSX (parse errors).              |
 | `comments/style`         | pre-commit, check, review        | Redundant, narrating comments and comment density. |
-| `security/secrets`       | pre-commit, check, review, push  | Hardcoded credentials and secrets.                 |
+| `security/secrets`       | pre-commit, check, review, push  | Hardcoded credentials (AWS, GitHub, OpenAI, etc.). |
 | `testing/required`       | pre-commit, check, push, review  | Tests accompany source changes.                    |
 | `github/require-ci`      | check, push, review              | A GitHub Actions workflow exists.                  |
 | `docs/require-readme`    | check, review                    | A README exists at the repo root.                  |
@@ -201,6 +207,97 @@ unless you pass `--force`. Each hook resolves `hanfani` from a global install,
 a local `node_modules/.bin`, or `npx` — in that order.
 
 Bypass in an emergency with `git commit --no-verify` (not recommended).
+
+---
+
+## v0.2.0 Enhancements
+
+### 1. Expanded Secret Scanning
+
+The `security/secrets` policy now detects **35+ provider-specific patterns**:
+
+- Cloud: AWS, Azure, Google Cloud, Firebase
+- Source: GitHub (standard + fine-grained PAT), GitLab, npm, PyPI
+- SaaS: OpenAI, Anthropic, Slack, Discord, Telegram, Twilio, Stripe, SendGrid, Shopify, Postman, Datadog
+- Credentials in URLs and bearer tokens
+- **Entropy fallback**: catches bespoke/rotated credentials via Shannon entropy analysis
+
+Example:
+
+```ts
+const apiKey = "gT7xQ2vLpZ9kW4mB8nR1cE6sD3aF5hJ0"; // ← Flagged as high-entropy secret
+const token = process.env.API_KEY; // ← Allowed (env reference)
+```
+
+### 2. Code Duplication Detection
+
+The `code/duplication` policy flags copy-pasted blocks within and across files:
+
+- Normalizes source (strips whitespace, comments, imports)
+- Hashes sliding windows of 6+ significant lines
+- Reports duplicates with origin location
+- Precise: ignores boilerplate and trivial lines
+
+Example:
+
+```bash
+$ hanfani check
+✗ Code / component duplication
+    → Duplicated block of 6+ lines — matches src/cart.ts:10. (src/checkout.ts:1)
+```
+
+Configure with:
+
+```ts
+code: {
+  duplication: "warn",      // "off" | "warn" | "error"
+  duplicationMinLines: 6,   // minimum lines per block
+}
+```
+
+### 3. Syntax / Parse Validation
+
+The `code/syntax` policy catches parse errors before they land:
+
+- Uses TypeScript compiler API for accurate parsing
+- Supports `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`
+- Ignores non-script files (Python, Go, etc.)
+- Prevents "Parsing ecmascript source code failed" at runtime
+
+Example:
+
+```bash
+$ hanfani check
+✗ Syntax / parse validation
+    → Parse error: ':' expected. (src/api.ts:15)
+      hint: The file does not parse. Fix the syntax before committing.
+```
+
+### 4. Automatic Semantic Versioning
+
+Use `npm run version:bump` to automatically increment your version based on
+conventional commits since the last tag:
+
+```bash
+# Commits since v0.1.0:
+# - feat(auth): add OAuth
+# - fix(api): handle timeout
+# - test: add coverage
+
+$ npm run version:bump
+📌 Bumping version: 0.1.0 → 0.2.0 (minor)
+✓ Updated package.json and src/version.ts
+✓ Commit this as: git commit -m "chore: bump version to 0.2.0"
+
+$ git tag v0.2.0
+$ npm publish
+```
+
+Parsing rules:
+
+- `feat:` → minor version bump
+- `fix:` → patch version bump
+- `BREAKING CHANGE:` → major version bump
 
 ---
 
