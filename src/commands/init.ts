@@ -1,11 +1,13 @@
-import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
+import * as clack from "@clack/prompts";
 import { CONFIG_TEMPLATE } from "../config/defaults.js";
 import { findConfigFile } from "../config/loader.js";
 import { Git } from "../git/git.js";
 import { installHooks, type HookName } from "../git/hooks.js";
-import { log, pc, symbols } from "../utils/logger.js";
+import { banner } from "../utils/banner.js";
+import { pc } from "../utils/logger.js";
+import { VERSION } from "../version.js";
 import { loadConfigOrExit } from "./shared.js";
 
 export interface InitOptions {
@@ -20,23 +22,26 @@ export async function runInit(opts: InitOptions): Promise<number> {
   const configPath = path.join(cwd, "hanfani.config.ts");
   const existing = findConfigFile(cwd, cwd);
 
-  log.title("Initializing Hanfani Guard");
+  banner(VERSION);
+  clack.intro(pc.inverse(pc.bold(" Initializing Hanfani Guard ")));
 
   if (existing && !opts.force) {
-    log.warn(`Config already exists: ${path.relative(cwd, existing)}`);
-    log.dim("  Use --force to overwrite.");
+    clack.log.warn(`Config already exists: ${pc.cyan(path.relative(cwd, existing))}`);
+    clack.log.message(pc.dim("Use --force to overwrite."));
   } else {
     await writeFile(configPath, CONFIG_TEMPLATE, "utf8");
-    log.success(`Created ${pc.cyan("hanfani.config.ts")}`);
+    clack.log.success(`Created ${pc.cyan("hanfani.config.ts")}`);
   }
 
   const git = new Git(cwd);
   const isRepo = await git.isRepo();
 
   if (!isRepo) {
-    log.warn("Not a Git repository — skipping hook installation.");
-    log.dim("  Run `git init` first, then `hanfani init` again to add hooks.");
-    printNextSteps();
+    clack.log.warn("Not a Git repository — skipping hook installation.");
+    clack.log.message(
+      pc.dim("Run `git init` first, then `hanfani init` again to add hooks."),
+    );
+    finish();
     return 0;
   }
 
@@ -49,29 +54,35 @@ export async function runInit(opts: InitOptions): Promise<number> {
     if (config.hooks.prePush) wanted.push("pre-push");
 
     if (wanted.length === 0) {
-      log.dim("  No hooks enabled in config — skipping.");
+      clack.log.info("No hooks enabled in config — skipping.");
     } else {
+      const s = clack.spinner();
+      s.start("Installing Git hooks");
       const result = await installHooks(git, wanted, { force: opts.force });
+      s.stop(`Installed ${result.installed.length} Git hook(s)`);
       for (const h of result.installed) {
-        log.success(`Installed ${pc.cyan(h)} hook`);
+        clack.log.success(`Installed ${pc.cyan(h)} hook`);
       }
-      for (const s of result.skipped) {
-        log.warn(`Skipped ${s.hook} hook: ${s.reason}`);
+      for (const skipped of result.skipped) {
+        clack.log.warn(`Skipped ${skipped.hook} hook: ${skipped.reason}`);
       }
     }
   } else {
-    log.dim("  Hook installation skipped (--no-hooks).");
+    clack.log.info("Hook installation skipped (--no-hooks).");
   }
 
-  printNextSteps();
+  finish();
   return 0;
 }
 
-function printNextSteps(): void {
-  log.raw("");
-  log.raw(pc.bold("Next steps:"));
-  log.raw(`  ${symbols.bullet} Edit ${pc.cyan("hanfani.config.ts")} to match your policies.`);
-  log.raw(`  ${symbols.bullet} Run ${pc.cyan("hanfani check")} to validate your working tree.`);
-  log.raw(`  ${symbols.bullet} Run ${pc.cyan("hanfani doctor")} to verify your setup.`);
-  log.raw("");
+function finish(): void {
+  clack.note(
+    [
+      `${pc.dim("•")} Edit ${pc.cyan("hanfani.config.ts")} to match your policies.`,
+      `${pc.dim("•")} Run ${pc.cyan("hanfani check")} to validate your working tree.`,
+      `${pc.dim("•")} Run ${pc.cyan("hanfani doctor")} to verify your setup.`,
+    ].join("\n"),
+    "Next steps",
+  );
+  clack.outro(pc.green("Hanfani Guard is ready."));
 }
