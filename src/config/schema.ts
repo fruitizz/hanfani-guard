@@ -89,6 +89,12 @@ const codeSchema = z
     debugStatements: z.enum(["off", "warn", "error"]).default("error"),
     /** Extra debug-statement regexes (as strings). */
     debugPatterns: z.array(z.string()).default([]),
+    /** Detect copy-pasted / duplicated blocks within and across changed files. */
+    duplication: z.enum(["off", "warn", "error"]).default("warn"),
+    /** Minimum number of significant (non-trivial) lines a duplicated block must span. */
+    duplicationMinLines: z.number().int().positive().default(6),
+    /** Reject changed JS/TS/JSX files that fail to parse (syntax / parse errors). */
+    syntax: z.enum(["off", "warn", "error"]).default("error"),
   })
   .default({});
 

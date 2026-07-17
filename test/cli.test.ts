@@ -40,10 +40,11 @@ function run(args: string[], cwd?: string): RunResult {
 // These exercise the built binary. When `dist/` has not been built yet they
 // are skipped so `npm test` still works standalone.
 describe.skipIf(!hasCli)("cli (built binary)", () => {
-  it("prints the version", () => {
+  it("prints the version", async () => {
+    const { VERSION } = await import("../src/version.js");
     const r = run(["--version"]);
     expect(r.code).toBe(0);
-    expect(r.stdout.trim()).toBe("0.1.0");
+    expect(r.stdout.trim()).toBe(VERSION);
   });
 
   it("lists built-in policies", () => {
